@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CALCULATOR MK-01 — Tactile Instrument</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-quick: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ── THEME PALETTES ── */
+    
+    /* Cyberpunk Grid (Default) */
+    body.theme-cyberpunk {
+      --bg: #08080a;
+      --calc-bg: #0f0f13;
+      --display-bg: #050507;
+      --border: #1c1c24;
+      --border-hover: #36364a;
+      --accent: #e8ff00;
+      --accent-dim: #b5c700;
+      --text-main: #f5f5f7;
+      --text-dim: #5c5c6f;
+      --btn-num: #13131a;
+      --btn-num-hover: #1f1f2a;
+      --btn-op: #1c1c24;
+      --btn-op-hover: #262635;
+      --btn-eq: var(--accent);
+      --btn-eq-hover: #d4e800;
+      --shadow: 0 35px 90px rgba(0,0,0,0.85);
+      --display-text: var(--accent);
+      --display-shadow: 0 0 20px rgba(232,255,0,0.3);
+      --screen-grid: repeating-linear-gradient(0deg, rgba(232,255,0,0.015) 0px, rgba(232,255,0,0.015) 1px, transparent 1px, transparent 3px);
+      --body-grid: repeating-linear-gradient(0deg, transparent, transparent 39px, #181822 39px, #181822 40px),
+                   repeating-linear-gradient(90deg, transparent, transparent 39px, #181822 39px, #181822 40px);
+    }
+
+    /* Nordic Minimalist */
+    body.theme-nord {
+      --bg: #f2f2f5;
+      --calc-bg: #ffffff;
+      --display-bg: #f8f8fb;
+      --border: #e2e2e9;
+      --border-hover: #ccccd6;
+      --accent: #ff5e00;
+      --accent-dim: #d95000;
+      --text-main: #18181b;
+      --text-dim: #8e8e9c;
+      --btn-num: #f4f4f7;
+      --btn-num-hover: #e8e8ed;
+      --btn-op: #ececf2;
+      --btn-op-hover: #e0e0ea;
+      --btn-eq: var(--accent);
+      --btn-eq-hover: var(--accent-dim);
+      --shadow: 0 35px 80px rgba(0,0,0,0.05), 0 2px 12px rgba(0,0,0,0.01);
+      --display-text: var(--text-main);
+      --display-shadow: none;
+      --screen-grid: none;
+      --body-grid: repeating-linear-gradient(0deg, transparent, transparent 39px, #eaeaea 39px, #eaeaea 40px),
+                   repeating-linear-gradient(90deg, transparent, transparent 39px, #eaeaea 39px, #eaeaea 40px);
+    }
+
+    /* Classic Tactile (Braun inspired) */
+    body.theme-retro {
+      --bg: #2d2e33;
+      --calc-bg: #202124;
+      --display-bg: #101113;
+      --border: #292a2f;
+      --border-hover: #3d3f47;
+      --accent: #ff9500;
+      --accent-dim: #d67d00;
+      --text-main: #f5f5f7;
+      --text-dim: #6b6d78;
+      --btn-num: #33333d;
+      --btn-num-hover: #444452;
+      --btn-op: #4b4c59;
+      --btn-op-hover: #5d5e6e;
+      --btn-eq: var(--accent);
+      --btn-eq-hover: var(--accent-dim);
+      --shadow: 0 40px 100px rgba(0,0,0,0.9);
+      --display-text: #00ff66;
+      --display-shadow: 0 0 15px rgba(0,255,102,0.25);
+      --screen-grid: repeating-linear-gradient(0deg, rgba(0,255,102,0.02) 0px, rgba(0,255,102,0.02) 1px, transparent 1px, transparent 3px);
+      --body-grid: repeating-linear-gradient(0deg, transparent, transparent 39px, #28292f 39px, #28292f 40px),
+                   repeating-linear-gradient(90deg, transparent, transparent 39px, #28292f 39px, #28292f 40px);
+    }
+
+    /* OLED Obsidian */
+    body.theme-obsidian {
+      --bg: #000000;
+      --calc-bg: #000000;
+      --display-bg: #000000;
+      --border: #121216;
+      --border-hover: #22222c;
+      --accent: #00f0ff;
+      --accent-dim: #00c2cf;
+      --text-main: #ffffff;
+      --text-dim: #44444c;
+      --btn-num: #000000;
+      --btn-num-hover: #0c0c0f;
+      --btn-op: #000000;
+      --btn-op-hover: #0f0f14;
+      --btn-eq: var(--accent);
+      --btn-eq-hover: var(--accent-dim);
+      --shadow: 0 0 0 1px #121216;
+      --display-text: var(--accent);
+      --display-shadow: 0 0 20px rgba(0,240,255,0.4);
+      --screen-grid: none;
+      --body-grid: none;
+    }
+
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      background-image: var(--body-grid);
+      transition: background 0.5s ease, background-image 0.5s ease;
+      overflow-x: hidden;
+      padding: 2rem;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--display-bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-hover);
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* ── TACTILE INSTRUMENT STATION ── */
+    .calculator-container {
+      display: flex;
+      gap: 20px;
+      align-items: stretch;
+      justify-content: center;
+      position: relative;
+      max-width: 100%;
+    }
+    @media (max-width: 640px) {
+      .calculator-container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+
+    /* COLLAPSIBLE TAPE HISTORY DRAWER */
+    .history-drawer {
+      width: 0;
+      opacity: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--calc-bg);
+      border: none;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+    .history-drawer.active {
+      width: 250px;
+      opacity: 1;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 640px) {
+      .history-drawer.active {
+        width: 320px;
+        height: 200px;
+      }
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .drawer-header span {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+    .clear-history-btn {
+      background: transparent;
+      border: none;
+      color: #ff5f5f;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: var(--transition-quick);
+    }
+    .clear-history-btn:hover {
+      text-shadow: 0 0 8px rgba(255,95,95,0.4);
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 4px;
+    }
+    
+    .history-empty {
+      font-size: 10px;
+      color: var(--text-dim);
+      text-align: center;
+      margin-top: 3rem;
+      letter-spacing: 1px;
+    }
+
+    .history-item {
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .history-item-expr {
+      font-size: 10px;
+      color: var(--text-dim);
+      word-break: break-all;
+      cursor: pointer;
+      transition: var(--transition-quick);
+      text-align: right;
+    }
+    .history-item-expr:hover {
+      color: var(--text-main);
+    }
+    .history-item-res {
+      font-size: 16px;
+      font-family: 'Bebas Neue', sans-serif;
+      color: var(--accent);
+      word-break: break-all;
+      cursor: pointer;
+      transition: var(--transition-quick);
+      letter-spacing: 1px;
+    }
+    .history-item-res:hover {
+      transform: scale(1.03);
+      text-shadow: var(--display-shadow);
+    }
+
+    /* MAIN CALCULATOR UNIT */
+    .calculator {
+      background: var(--calc-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      width: 320px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: border-color 0.5s ease, background-color 0.5s ease, box-shadow 0.5s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .calculator::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.35;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: background 0.5s ease;
+    }
+
+    /* Calc Brand Header */
+    .calc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .calc-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .calc-brand .model {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      background: var(--border);
+      padding: 1px 4px;
+      border-radius: 2px;
+      color: var(--text-main);
+    }
+
+    /* Elegant Theme Select dots */
+    .theme-select {
+      display: flex;
+      gap: 6px;
+    }
+    .theme-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hover);
+      cursor: pointer;
+      transition: var(--transition-quick);
+      background: transparent;
+    }
+    .theme-dot[data-theme="cyberpunk"] { background: #e8ff00; }
+    .theme-dot[data-theme="nord"] { background: #ff5e00; }
+    .theme-dot[data-theme="retro"] { background: #7f8087; }
+    .theme-dot[data-theme="obsidian"] { background: #00f0ff; }
+    
+    .theme-dot:hover {
+      transform: scale(1.2);
+    }
+    .theme-dot.active {
+      border: 1px solid var(--text-main);
+      box-shadow: 0 0 6px var(--text-main);
+    }
+
+    /* LCD Screen Display */
+    .display {
+      background: var(--display-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 18px 12px;
+      margin-bottom: 16px;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.5s ease, background-color 0.5s ease;
+    }
+
+    .display::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--screen-grid);
+      pointer-events: none;
+    }
+
+    .display-expression {
+      font-size: 11px;
+      color: var(--text-dim);
+      min-height: 16px;
+      text-align: right;
+      letter-spacing: 1px;
+      transition: var(--transition-quick);
+      word-break: break-all;
+    }
+
+    .display-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 46px;
+      color: var(--display-text);
+      text-align: right;
+      letter-spacing: 2px;
+      line-height: 1;
+      transition: transform 0.1s ease, opacity 0.1s ease, color 0.5s ease;
+      word-break: break-all;
+      text-shadow: var(--display-shadow);
+      padding: 4px 0;
+    }
+
+    .display-value.pop {
+      transform: scale(1.03);
+      opacity: 0.9;
+    }
+
+    .display-exif-sub {
+      font-size: 8px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Collapsible Drawer Toggles */
+    .drawer-toggles {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .toggle-btn {
+      flex: 1;
+      height: 30px;
+      background: var(--btn-num);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 0.65rem;
+      font-family: 'Share Tech Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: var(--transition-quick);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toggle-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+    .toggle-btn.active {
+      background: rgba(255, 255, 255, 0.02);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 8px rgba(var(--accent), 0.05);
+    }
+    body.theme-cyberpunk .toggle-btn.active { background: rgba(232,255,0,0.06); }
+    body.theme-nord .toggle-btn.active { background: rgba(255,94,0,0.06); }
+    body.theme-retro .toggle-btn.active { background: rgba(255,149,0,0.08); }
+    body.theme-obsidian .toggle-btn.active { background: rgba(0,240,255,0.08); }
+
+    /* COLLAPSIBLE SCIENTIFIC PANEL DRAWER */
+    .scientific-drawer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-bottom: 0;
+      transition: var(--transition-smooth);
+    }
+    .scientific-drawer.active {
+      max-height: 180px;
+      opacity: 1;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    /* BUTTONS KEYPAD GRID */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    button {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 15px;
+      color: var(--text-main);
+      background: var(--btn-num);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0;
+      height: 56px;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.08s, box-shadow 0.12s, color 0.12s, border-color 0.12s;
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 1px;
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.1s;
+    }
+
+    button:active::after {
+      background: rgba(255,255,255,0.04);
+    }
+
+    button:hover {
+      background: var(--btn-num-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 1;
+    }
+
+    button:active {
+      transform: translateY(0px) scale(0.96);
+      box-shadow: none;
+    }
+
+    /* Operator buttons */
+    button.op {
+      background: var(--btn-op);
+      color: var(--accent);
+      border-color: var(--border);
+      font-size: 17px;
+    }
+    button.op:hover {
+      background: var(--btn-op-hover);
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(232,255,0,0.05), 0 4px 12px rgba(0,0,0,0.3);
+    }
+    body.theme-nord button.op:hover { box-shadow: 0 0 10px rgba(255,94,0,0.05), 0 4px 12px rgba(0,0,0,0.1); }
+    body.theme-retro button.op:hover { box-shadow: 0 0 10px rgba(255,149,0,0.05), 0 4px 12px rgba(0,0,0,0.3); }
+    body.theme-obsidian button.op:hover { box-shadow: 0 0 10px rgba(0,240,255,0.05); }
+
+    /* Scientific Drawer special style */
+    button.sci {
+      height: 38px;
+      font-size: 11px;
+      background: var(--btn-num);
+      color: var(--text-dim);
+    }
+    button.sci:hover {
+      color: var(--accent);
+      background: var(--btn-num-hover);
+    }
+
+    /* Equals button */
+    button.eq {
+      background: var(--btn-eq);
+      color: #050507;
+      border-color: var(--accent);
+      font-size: 20px;
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 2px;
+    }
+    button.eq:hover {
+      background: var(--btn-eq-hover);
+      box-shadow: var(--display-shadow), 0 4px 14px rgba(0,0,0,0.4);
+    }
+
+    /* Clear / special */
+    button.clear {
+      color: #ff5f5f;
+      border-color: rgba(255,95,95,0.15);
+    }
+    button.clear:hover {
+      background: rgba(255,95,95,0.08);
+      border-color: #ff5f5f;
+      box-shadow: 0 0 10px rgba(255,80,80,0.1), 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    button.zero {
+      grid-column: span 2;
+    }
+
+    /* Active / pressed state for keyboard visual cues */
+    button.active-key {
+      transform: scale(0.95) !important;
+      background: var(--border-hover) !important;
+      box-shadow: none !important;
+    }
+    button.eq.active-key {
+      background: var(--btn-eq-hover) !important;
+    }
+
+    /* Error flash classes */
+    .display.error .display-value {
+      color: #ff5f5f !important;
+      text-shadow: 0 0 20px rgba(255,80,80,0.4) !important;
+    }
+
+    /* Copy confirmation bubble toast */
+    .copy-toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      background: rgba(10, 10, 12, 0.9);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 0.6rem 1.2rem;
+      font-size: 0.75rem;
+      border-radius: 4px;
+      letter-spacing: 1px;
+      font-family: 'Share Tech Mono', monospace;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 100000;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+    }
+    .copy-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body class="theme-cyberpunk">
+
+<div class="calculator-container">
+  
+  <!-- COLLAPSIBLE HISTORY TAPE DRAWER -->
+  <div class="history-drawer" id="history-drawer">
+    <div class="drawer-header">
+      <span>Tape History</span>
+      <button class="clear-history-btn" id="clear-history">Clear</button>
+    </div>
+    <div class="history-list" id="history-list">
+      <!-- Tape elements dynamically populated -->
+    </div>
+  </div>
+
+  <!-- THE MAIN CALCULATOR INSTRUMENT -->
+  <div class="calculator" id="calc">
+    
+    <!-- BRAND HEADER & THEME SWITCHER -->
+    <div class="calc-header">
+      <div class="calc-brand">Calculator <span class="model">MK-01</span></div>
+      <div class="theme-select">
+        <button class="theme-dot active" data-theme="cyberpunk" title="Cyberpunk Grid"></button>
+        <button class="theme-dot" data-theme="nord" title="Nordic Light"></button>
+        <button class="theme-dot" data-theme="retro" title="Retro Tactile"></button>
+        <button class="theme-dot" data-theme="obsidian" title="Obsidian OLED"></button>
+      </div>
+    </div>
+
+    <!-- DRAWER TOGGLE CONTROLS -->
+    <div class="drawer-toggles">
+      <button class="toggle-btn" id="toggle-sci" title="Show/Hide Advanced Functions">Scientific</button>
+      <button class="toggle-btn" id="toggle-history" title="Show/Hide Tape History">Tape history</button>
+    </div>
+
+    <!-- LCD RETRO SCREEN DISPLAY -->
+    <div class="display" id="display" title="Click numbers to copy output">
+      <div class="display-expression" id="expression"></div>
+      <div class="display-value" id="value">0</div>
+      <div class="display-exif-sub">
+        <span>MATH.CORE</span>
+        <span id="screen-status">READY</span>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE SCIENTIFIC DRAWER -->
+    <div class="scientific-drawer" id="scientific-drawer">
+      <button class="op sci" data-action="scientific" data-value="sin">sin</button>
+      <button class="op sci" data-action="scientific" data-value="cos">cos</button>
+      <button class="op sci" data-action="scientific" data-value="tan">tan</button>
+      <button class="op sci" data-action="scientific" data-value="sqrt">√</button>
+      <button class="op sci" data-action="scientific" data-value="ln">ln</button>
+      <button class="op sci" data-action="scientific" data-value="log">log</button>
+      <button class="op sci" data-action="scientific" data-value="pi">π</button>
+      <button class="op sci" data-action="scientific" data-value="e">e</button>
+      <button class="op sci" data-action="scientific" data-value="sqr">x²</button>
+      <button class="op sci" data-action="scientific" data-value="power">xʸ</button>
+      <button class="op sci" data-action="scientific" data-value="fact">n!</button>
+      <button class="op sci" data-action="scientific" data-value="random">rand</button>
+    </div>
+
+    <!-- CLASSIC BUTTONS GRID -->
+    <div class="buttons" id="buttons">
+      <!-- Row 1 -->
+      <button class="clear" data-action="clear">AC</button>
+      <button class="op" data-action="sign">+/−</button>
+      <button class="op" data-action="percent">%</button>
+      <button class="op" data-action="operator" data-value="/">÷</button>
+      <!-- Row 2 -->
+      <button data-action="digit" data-value="7">7</button>
+      <button data-action="digit" data-value="8">8</button>
+      <button data-action="digit" data-value="9">9</button>
+      <button class="op" data-action="operator" data-value="*">×</button>
+      <!-- Row 3 -->
+      <button data-action="digit" data-value="4">4</button>
+      <button data-action="digit" data-value="5">5</button>
+      <button data-action="digit" data-value="6">6</button>
+      <button class="op" data-action="operator" data-value="-">−</button>
+      <!-- Row 4 -->
+      <button data-action="digit" data-value="1">1</button>
+      <button data-action="digit" data-value="2">2</button>
+      <button data-action="digit" data-value="3">3</button>
+      <button class="op" data-action="operator" data-value="+">+</button>
+      <!-- Row 5 -->
+      <button class="zero" data-action="digit" data-value="0">0</button>
+      <button data-action="decimal">.</button>
+      <button class="eq" data-action="equals">=</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── MATHEMATICAL STATE ────────────────────────────────────────────────────
+  let current = '0';
+  let previous = '';
+  let operator = null;
+  let freshEntry = false;   // Next digit starts a new number entry
+  let justEvaled = false;   // Equals was just pressed
+  let history = [];
+
+  const valueEl = document.getElementById('value');
+  const exprEl = document.getElementById('expression');
+  const display = document.getElementById('display');
+  const statusEl = document.getElementById('screen-status');
+
+  // ── WEBAUDIO TACTILE HAPTIC SYNTHESIZER ───────────────────────────────────
+  let audioCtx = null;
+  
+  function playClick() {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      // Synthesize realistic micro-mechanical snap click sound
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1400, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.04);
+      
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(900, audioCtx.currentTime);
+      
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.04);
+    } catch (e) {
+      console.warn("Audio Context initialization blocked or unsupported", e);
+    }
+  }
+
+  // ── ARITHMETIC UTILITY ROUNDING ENGINE (PREVENT FLOATS BUGS) ──────────────
+  function stripPrecision(num) {
+    if (typeof num !== 'number') return num;
+    if (isNaN(num) || !isFinite(num)) return num;
+    return parseFloat(num.toPrecision(12));
+  }
+
+  // ── RENDER ENGINE ─────────────────────────────────────────────────────────
+  function render(flash = false) {
+    let displayVal = current;
+
+    // Standardize commas grouping
+    const num = parseFloat(current);
+    if (!isNaN(num) && !current.endsWith('.') && !current.includes('e') && !current.endsWith('0.')) {
+      const parts = current.split('.');
+      parts[0] = parseInt(parts[0], 10).toLocaleString('en-US');
+      displayVal = parts.join('.');
+    }
+
+    // Interactive Long String Auto-Shrink Font-Size
+    const len = displayVal.replace(/[,\.]/g, '').length;
+    valueEl.style.fontSize = len > 12 ? '24px' : len > 9 ? '32px' : '46px';
+    valueEl.textContent = displayVal;
+
+    if (flash) {
+      valueEl.classList.add('pop');
+      setTimeout(() => valueEl.classList.remove('pop'), 100);
+    }
+  }
+
+  function setExpression(str) { 
+    exprEl.textContent = str; 
+  }
+
+  function showError(msg = 'Error') {
+    current = msg;
+    previous = ''; operator = null; freshEntry = false; justEvaled = false;
+    display.classList.add('error');
+    valueEl.textContent = msg;
+    setExpression('');
+    statusEl.textContent = 'FAULT';
+    setTimeout(() => { 
+      display.classList.remove('error'); 
+      current = '0'; 
+      statusEl.textContent = 'READY';
+      render(); 
+    }, 1400);
+  }
+
+  // ── ACTIONS ───────────────────────────────────────────────────────────────
+  function inputDigit(d) {
+    display.classList.remove('error');
+    statusEl.textContent = 'INPUT';
+    
+    if (freshEntry || justEvaled) {
+      current = d === '0' ? '0' : d;
+      freshEntry = false;
+      justEvaled = false;
+    } else {
+      if (current === '0' && d !== '.') current = d;
+      else if (current.length < 16) current += d;
+    }
+    render(true);
+  }
+
+  function inputDecimal() {
+    if (freshEntry || justEvaled) { 
+      current = '0.'; 
+      freshEntry = false; 
+      justEvaled = false; 
+      render(); 
+      return; 
+    }
+    if (!current.includes('.')) { 
+      current += '.'; 
+      render(); 
+    }
+  }
+
+  function inputOperator(op) {
+    display.classList.remove('error');
+    statusEl.textContent = 'OP_PENDING';
+    const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷', '^': '^' };
+
+    if (operator && !freshEntry) {
+      calculate(false);
+    }
+    previous = current;
+    operator = op;
+    freshEntry = true;
+    justEvaled = false;
+    setExpression(`${formatExpr(previous)} ${symbols[op]}`);
+    render();
+  }
+
+  function formatExpr(val) {
+    const n = parseFloat(val);
+    return isNaN(n) ? val : n.toLocaleString('en-US', { maximumFractionDigits: 8 });
+  }
+
+  function calculate(final = true) {
+    if (!operator || previous === '') return;
+    
+    const a = parseFloat(previous);
+    const b = parseFloat(current);
+    const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷', '^': '^' };
+    
+    let result;
+    switch (operator) {
+      case '+': result = a + b; break;
+      case '-': result = a - b; break;
+      case '*': result = a * b; break;
+      case '/':
+        if (b === 0) { 
+          showError('Div / 0'); 
+          return; 
+        }
+        result = a / b;
+        break;
+      case '^': result = Math.pow(a, b); break;
+    }
+
+    if (!isFinite(result) || isNaN(result)) { 
+      showError('Overflow'); 
+      return; 
+    }
+
+    const cleanResult = stripPrecision(result);
+    const resultStr = cleanResult.toString();
+
+    if (final) {
+      const exprString = `${formatExpr(previous)} ${symbols[operator]} ${formatExpr(current)} =`;
+      setExpression(exprString);
+      addToHistory(exprString.replace('=', ''), formatExpr(resultStr));
+      justEvaled = true;
+      statusEl.textContent = 'COMPUTE';
+    }
+
+    current = resultStr;
+    operator = null;
+    previous = '';
+    freshEntry = false;
+    render(true);
+  }
+
+  // ── SCIENTIFIC OPERATORS drawer ───────────────────────────
+  function calculateScientific(func) {
+    display.classList.remove('error');
+    statusEl.textContent = 'SCI_FX';
+    const val = parseFloat(current);
+    let result = val;
+
+    switch (func) {
+      case 'sin': result = Math.sin(val); break;
+      case 'cos': result = Math.cos(val); break;
+      case 'tan': result = Math.tan(val); break;
+      case 'sqrt':
+        if (val < 0) { showError('Invalid input'); return; }
+        result = Math.sqrt(val);
+        break;
+      case 'ln':
+        if (val <= 0) { showError('Invalid input'); return; }
+        result = Math.log(val);
+        break;
+      case 'log':
+        if (val <= 0) { showError('Invalid input'); return; }
+        result = Math.log10(val);
+        break;
+      case 'pi': result = Math.PI; break;
+      case 'e': result = Math.E; break;
+      case 'sqr': result = Math.pow(val, 2); break;
+      case 'power':
+        inputOperator('^');
+        return; // power is a binary operator, handled in calculations loop
+      case 'fact':
+        if (val < 0 || !Number.isInteger(val)) { showError('Int >= 0 only'); return; }
+        if (val > 170) { showError('Overflow'); return; }
+        let factRes = 1;
+        for (let i = 2; i <= val; i++) factRes *= i;
+        result = factRes;
+        break;
+      case 'random':
+        result = Math.random();
+        break;
+    }
+
+    const cleanResult = stripPrecision(result);
+    
+    // Add to history tape immediately for scientific calculations
+    const opNames = { sin: 'sin', cos: 'cos', tan: 'tan', sqrt: '√', ln: 'ln', log: 'log', sqr: 'sqr', fact: 'fact' };
+    if (opNames[func]) {
+      addToHistory(`${opNames[func]}(${formatExpr(val)})`, formatExpr(cleanResult.toString()));
+    }
+
+    current = cleanResult.toString();
+    freshEntry = true;
+    render(true);
+  }
+
+  function clearAll() {
+    current = '0'; previous = ''; operator = null; freshEntry = false; justEvaled = false;
+    setExpression('');
+    statusEl.textContent = 'READY';
+    display.classList.remove('error');
+    render();
+  }
+
+  function toggleSign() {
+    if (current === '0') return;
+    current = stripPrecision(parseFloat(current) * -1).toString();
+    render(true);
+  }
+
+  function percent() {
+    current = stripPrecision(parseFloat(current) / 100).toString();
+    render(true);
+  }
+
+  // ── HISTORY TAPE PERSISTENCE ──────────────────────────────
+  function addToHistory(expr, result) {
+    const entry = { id: Date.now(), expr, result };
+    history.push(entry);
+    if (history.length > 50) history.shift();
+    
+    localStorage.setItem('calc_history', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const listEl = document.getElementById('history-list');
+    listEl.innerHTML = '';
+    
+    if (history.length === 0) {
+      listEl.innerHTML = '<div class="history-empty">Tape is empty</div>';
+      return;
+    }
+
+    [...history].reverse().forEach(entry => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML = `
+        <div class="history-item-expr" title="Load equation">${entry.expr}</div>
+        <div class="history-item-res" title="Load result">${entry.result}</div>
+      `;
+
+      item.querySelector('.history-item-expr').addEventListener('click', () => {
+        // Strip commas and reload expression results
+        current = entry.result.replace(/,/g, '');
+        render(true);
+        playClick();
+      });
+
+      item.querySelector('.history-item-res').addEventListener('click', () => {
+        current = entry.result.replace(/,/g, '');
+        render(true);
+        playClick();
+      });
+
+      listEl.appendChild(item);
+    });
+  }
+
+  function initHistory() {
+    const saved = localStorage.getItem('calc_history');
+    if (saved) {
+      history = JSON.parse(saved);
+    }
+    renderHistory();
+  }
+
+  document.getElementById('clear-history').addEventListener('click', () => {
+    history = [];
+    localStorage.removeItem('calc_history');
+    renderHistory();
+  });
+
+  // ── DOCK PANEL SLIDE DRAWER TOGGLES ───────────────────────
+  const toggleSci = document.getElementById('toggle-sci');
+  const toggleHistory = document.getElementById('toggle-history');
+  const sciDrawer = document.getElementById('scientific-drawer');
+  const historyDrawer = document.getElementById('history-drawer');
+
+  toggleSci.addEventListener('click', () => {
+    sciDrawer.classList.toggle('active');
+    toggleSci.classList.toggle('active');
+    playClick();
+  });
+
+  toggleHistory.addEventListener('click', () => {
+    historyDrawer.classList.toggle('active');
+    toggleHistory.classList.toggle('active');
+    playClick();
+  });
+
+  // ── CLINICAL CLIPBOARD COPY ────────────────────────────────
+  const displayVal = document.getElementById('value');
+  const copyToast = document.createElement('div');
+  copyToast.className = 'copy-toast';
+  copyToast.textContent = 'COPIED TO TAPE CLIPBOARD';
+  document.body.appendChild(copyToast);
+  
+  display.addEventListener('click', () => {
+    navigator.clipboard.writeText(current).then(() => {
+      copyToast.classList.add('show');
+      playClick();
+      setTimeout(() => copyToast.classList.remove('show'), 1600);
+    });
+  });
+
+  // ── DYNAMIC STYLE THEME ENGINE ────────────────────────────
+  document.querySelectorAll('.theme-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+      
+      const theme = dot.dataset.theme;
+      document.body.className = `theme-${theme}`;
+      playClick();
+    });
+  });
+
+  // ── ON-SCREEN KEYPAD INTERACTION ──────────────────────────
+  document.getElementById('buttons').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    
+    // Trigger sound
+    playClick();
+
+    const { action, value } = btn.dataset;
+    switch (action) {
+      case 'digit':    inputDigit(value);    break;
+      case 'decimal':  inputDecimal();       break;
+      case 'operator': inputOperator(value); break;
+      case 'equals':   calculate(true);      break;
+      case 'clear':    clearAll();           break;
+      case 'sign':     toggleSign();         break;
+      case 'percent':  percent();            break;
+    }
+  });
+
+  document.getElementById('scientific-drawer').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    playClick();
+    calculateScientific(btn.dataset.value);
+  });
+
+  // ── FULL KEYBOARD MECHANICAL FLASH MAPPINGS ───────────────
+  const keyMap = {
+    '0':'digit-0','1':'digit-1','2':'digit-2','3':'digit-3','4':'digit-4',
+    '5':'digit-5','6':'digit-6','7':'digit-7','8':'digit-8','9':'digit-9',
+    '.':'decimal',',':'decimal',
+    '+':'op-+','-':'op--','*':'op-*','x':'op-*','/':'op-/',
+    'Enter':'equals','=':'equals',
+    'Escape':'clear','Delete':'clear',
+    '%':'percent'
+  };
+
+  function flashButton(selector) {
+    const btn = document.querySelector(selector);
+    if (!btn) return;
+    btn.classList.add('active-key');
+    setTimeout(() => btn.classList.remove('active-key'), 120);
+  }
+
+  document.addEventListener('keydown', e => {
+    const k = e.key;
+
+    // Check if key is part of supported calculations (avoids standard keys)
+    if (keyMap[k] || (k >= '0' && k <= '9')) {
+      playClick();
+    }
+
+    if (k >= '0' && k <= '9') {
+      inputDigit(k);
+      flashButton(`[data-action="digit"][data-value="${k}"]`);
+    } else if (k === '.' || k === ',') {
+      inputDecimal();
+      flashButton(`[data-action="decimal"]`);
+    } else if (['+','-','*','/'].includes(k)) {
+      inputOperator(k);
+      flashButton(`[data-action="operator"][data-value="${k}"]`);
+    } else if (k === 'x' || k === 'X') {
+      inputOperator('*');
+      flashButton(`[data-action="operator"][data-value="*"]`);
+    } else if (k === 'Enter' || k === '=') {
+      calculate(true);
+      flashButton(`[data-action="equals"]`);
+    } else if (k === 'Escape' || k === 'Delete') {
+      clearAll();
+      flashButton(`[data-action="clear"]`);
+    } else if (k === 'Backspace') {
+      if (current.length > 1 && !freshEntry && !justEvaled) {
+        current = current.slice(0, -1);
+      } else {
+        current = '0';
+      }
+      render();
+    } else if (k === '%') {
+      percent();
+      flashButton(`[data-action="percent"]`);
+    }
+  });
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+  initHistory();
+  render();
+</script>
+</body>
+</html>
